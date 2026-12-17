@@ -38,7 +38,7 @@ app.get("/api", (req, res) => res.json({
     svcPct:          "number  — service charge % (default 5)",
     cgstPct:         "number  — CGST % (default 9)",
     sgstPct:         "number  — SGST % (default 9)",
-    pastBalanceDue:  "number  — additional previous balance to include",
+    pastBalanceDue:  "number  — previous outstanding balance to include",
     items:           "array   — [{desc, rate, persons, days}]",
     payFavour:       "string",
     bankBranch:      "string",
@@ -102,6 +102,7 @@ app.post("/api/invoice/json", (req, res) => {
         cgst:            t.cgst,
         sgst:            t.sgst,
         pastBalanceDue:  t.pastBalanceDue,
+        currentInvoice:  t.currentInvoice,
         grandTotal:      t.grand,
         grandTotalWords: toWords(t.grand) + " only",
         formatted: {
@@ -111,6 +112,7 @@ app.post("/api/invoice/json", (req, res) => {
           cgst:          fmtINR(t.cgst),
           sgst:          fmtINR(t.sgst),
           pastBalanceDue:fmtINR(t.pastBalanceDue),
+          currentInvoice:fmtINR(t.currentInvoice),
           grandTotal:    fmtINR(t.grand),
         }
       }
