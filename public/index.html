@@ -220,7 +220,7 @@ body{font-family:var(--f);background:var(--bg);color:var(--text);display:flex;fl
   <div class="bar-kpis">
     <div class="kpi"><div class="l">Taxable</div><div class="v" id="hd_t">₹0</div></div>
     <div class="kpi"><div class="l">GST</div><div class="v" id="hd_g">₹0</div></div>
-    <div class="kpi"><div class="l">Amount Payable</div><div class="v g" id="hd_grand">₹0</div></div>
+    <div class="kpi"><div class="l">Grand Total</div><div class="v g" id="hd_grand">₹0</div></div>
   </div>
   <button class="xbtn btn-rst" onclick="resetAll()">↺ Reset</button>
   <button class="xbtn btn-pdf" onclick="download('pdf')">⬇ PDF</button>
@@ -313,9 +313,8 @@ body{font-family:var(--f);background:var(--bg);color:var(--text);display:flex;fl
           <div class="st-r"><span class="st-l">Subtotal (before GST)</span><span class="st-v" id="st_sub">₹ 0.00</span></div>
           <div class="st-r"><span class="st-l">CGST</span><span class="st-v" id="st_cg">₹ 0.00</span></div>
           <div class="st-r"><span class="st-l">SGST</span><span class="st-v" id="st_sg">₹ 0.00</span></div>
-          <div class="st-r"><span class="st-l">Current Invoice Total</span><span class="st-v" id="st_current">₹ 0.00</span></div>
-          <div class="st-r"><span class="st-l">Previous Outstanding Balance</span><span class="st-v" id="st_past">₹ 0.00</span></div>
-          <div class="st-r grand"><span class="st-l">Total Amount Payable</span><span class="st-v" id="st_grand">₹ 0.00</span></div>
+          <div class="st-r"><span class="st-l">Past Balance Due</span><span class="st-v" id="st_past">₹ 0.00</span></div>
+          <div class="st-r grand"><span class="st-l">Grand Total</span><span class="st-v" id="st_grand">₹ 0.00</span></div>
         </div>
       </div>
     </div>
@@ -331,7 +330,7 @@ body{font-family:var(--f);background:var(--bg);color:var(--text);display:flex;fl
           <div class="tax-c"><label class="fl">Svc Charge %</label><input class="tax-i" type="number" id="svc_pct" value="5" min="0" max="100" step="0.5" oninput="render()"></div>
           <div class="tax-c"><label class="fl">CGST %</label><input class="tax-i" type="number" id="cgst_pct" value="9" min="0" max="28" step="0.5" oninput="render()"></div>
           <div class="tax-c"><label class="fl">SGST %</label><input class="tax-i" type="number" id="sgst_pct" value="9" min="0" max="28" step="0.5" oninput="render()"></div>
-          <div class="tax-c"><label class="fl">Outstanding ₹</label><input class="tax-i" type="number" id="past_due" value="0" min="0" step="0.01" oninput="render()"></div>
+          <div class="tax-c"><label class="fl">Past Due ₹</label><input class="tax-i" type="number" id="past_due" value="0" min="0" step="0.01" oninput="render()"></div>
         </div>
       </div>
     </div>
@@ -561,8 +560,7 @@ function calcTotals(){
   const past=+g("past_due")||0;
   let tax=0;rows.forEach(r=>{const a=calcAmt(r);if(a!==null)tax+=a;});
   const svc=+(tax*s).toFixed(2),sub=+(tax+svc).toFixed(2),cgst=+(sub*c).toFixed(2),sgst=+(sub*sg).toFixed(2);
-  const currentInvoice=+(sub+cgst+sgst).toFixed(2);
-  return{tax,svc,sub,cgst,sgst,past,currentInvoice,grand:+(currentInvoice+past).toFixed(2)};
+  return{tax,svc,sub,cgst,sgst,past,grand:+(sub+cgst+sgst+past).toFixed(2)};
 }
 
 // ── Row editor ────────────────────────────────────────────────────────────────
@@ -597,7 +595,6 @@ function render(){
   document.getElementById("st_sub").textContent=inr(t.sub);
   document.getElementById("st_cg").textContent=inr(t.cgst);
   document.getElementById("st_sg").textContent=inr(t.sgst);
-  document.getElementById("st_current").textContent=inr(t.currentInvoice);
   document.getElementById("st_past").textContent=inr(t.past);
   document.getElementById("st_grand").textContent=inr(t.grand);
   const titleTxt=isClassic?g("sup_name"):"INVOICE";
@@ -702,9 +699,8 @@ function render(){
     addRow(["","","TOTAL",plain(t.sub,0)],["","","total-label","right"]);
     addRow(["","","CGST "+cp+"%",plain(t.cgst,0)],["","","total-label","right"]);
     addRow(["","","SGST "+gp+"%",plain(t.sgst,0)],["","","total-label","right"]);
-    addRow(["","","CURRENT INVOICE TOTAL",plain(t.currentInvoice,0)],["","","total-label","right"]);
-    addRow(["","","PREVIOUS OUTSTANDING BALANCE",plain(t.past,0)],["","","total-label","right"]);
-    addRow(["","","TOTAL AMOUNT PAYABLE",plain(t.grand,0)],["","","total-label","right"]);
+    addRow(["","","PAST BALANCE DUE",plain(t.past,0)],["","","total-label","right"]);
+    addRow(["","","GRAND TOTAL",plain(t.grand,0)],["","","total-label","right"]);
     return;
   }
   document.getElementById("inv_preview").innerHTML=`
@@ -739,9 +735,8 @@ function render(){
       <div class="i-tr hi"><div class="i-tl">Total Amount Before Tax</div><div class="i-ta">${plain(t.sub)}</div></div>
       <div class="i-tr"><div class="i-tl">CGST ${cp}%</div><div class="i-ta">${plain(t.cgst)}</div></div>
       <div class="i-tr"><div class="i-tl">SGST ${gp}%</div><div class="i-ta">${plain(t.sgst)}</div></div>
-      <div class="i-tr hi"><div class="i-tl">Current Invoice Total</div><div class="i-ta">${plain(t.currentInvoice)}</div></div>
-      <div class="i-tr"><div class="i-tl">Previous Outstanding Balance</div><div class="i-ta">${plain(t.past)}</div></div>
-      <div class="i-tr grand"><div class="i-tl">Total Amount Payable</div><div class="i-ta">${plain(t.grand)}</div></div>
+      <div class="i-tr hi"><div class="i-tl">PAST BALANCE DUE</div><div class="i-ta">${plain(t.past)}</div></div>
+      <div class="i-tr grand"><div class="i-tl">Total Amount</div><div class="i-ta">${plain(t.grand)}</div></div>
     </div>
     <div class="i-figs">
       <div class="i-fr"><div class="i-fl">Total Invoice Value (In Figures)</div><div class="i-fv" style="font-weight:700">${plain(t.grand)}</div></div>
